@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Learning - MicroCourses</title>
+    <link rel="stylesheet" href="../style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-graduation-cap"></i>
+                <span>MicroCourses</span>
+            </div>
+            <div class="nav-menu" id="nav-menu">
+                <div class="nav-section">
+                    <h4>Learner</h4>
+                    <div class="nav-links">
+                        <a href="courses.html" class="nav-link">Courses</a>
+                        <a href="progress.html" class="nav-link">My Progress</a>
+                    </div>
+                </div>
+                <div class="nav-section">
+                    <h4>Creator</h4>
+                    <div class="nav-links">
+                        <a href="creator.html" class="nav-link">Creator Dashboard</a>
+                    </div>
+                </div>
+                <div class="nav-section">
+                    <h4>Admin</h4>
+                    <div class="nav-links">
+                        <a href="admin.html" class="nav-link">Admin Panel</a>
+                    </div>
+                </div>
+                <div class="nav-section">
+                    <h4>Auth</h4>
+                    <div class="nav-links">
+                        <a href="login.html" class="nav-link">Login</a>
+                        <a href="register.html" class="nav-link">Register</a>
+                    </div>
+                </div>
+            </div>
+            <div class="nav-toggle" id="nav-toggle">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Learning Page -->
+        <section class="page active">
+            <div class="learning-container">
+                <div class="learning-header">
+                    <a href="courses.html" class="btn btn-back">
+                        <i class="fas fa-arrow-left"></i>
+                        Back
+                    </a>
+                    <h2 id="lesson-title">Lesson Title</h2>
+                </div>
+                <div class="learning-content">
+                    <div class="video-container">
+                        <div class="video-player" id="video-player">
+                            <div class="video-placeholder">
+                                <i class="fas fa-play-circle"></i>
+                                <p>Video Player</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="transcript-container">
+                        <div class="transcript-header">
+                            <h3>Transcript</h3>
+                            <button class="btn btn-toggle" id="transcript-toggle">
+                                <i class="fas fa-chevron-down"></i>
+                            </button>
+                        </div>
+                        <div class="transcript-content" id="transcript-content">
+                            <p>This is a sample transcript for the lesson. The content would be dynamically loaded based on the selected lesson.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modals -->
+    <!-- Login Modal -->
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Login</h3>
+                <button class="modal-close" onclick="closeModal('loginModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="login-form">
+                    <div class="form-group">
+                        <label for="login-email">Email</label>
+                        <input type="email" id="login-email" name="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="login-password">Password</label>
+                        <input type="password" id="login-password" name="password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Login</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div id="registerModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Register</h3>
+                <button class="modal-close" onclick="closeModal('registerModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="register-form">
+                    <div class="form-group">
+                        <label for="register-name">Full Name</label>
+                        <input type="text" id="register-name" name="name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="register-email">Email</label>
+                        <input type="email" id="register-email" name="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="register-password">Password</label>
+                        <input type="password" id="register-password" name="password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Register</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div id="successModal" class="modal">
+        <div class="modal-content success-modal">
+            <div class="success-icon">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <h3 id="success-title">Success!</h3>
+            <p id="success-message">Operation completed successfully.</p>
+            <button class="btn btn-primary" onclick="closeModal('successModal')">Continue</button>
+        </div>
+    </div>
+
+    <script src="../script.js"></script>
+    <script>
+        // Initialize learning page
+        document.addEventListener('DOMContentLoaded', function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const lessonId = urlParams.get('lesson');
+            if (lessonId) {
+                showLearningPage(lessonId);
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MicroCourses - Mini LMS</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-graduation-cap"></i>
+                <span>MicroCourses</span>
+            </div>
+            <div class="nav-menu" id="nav-menu">
+                <div class="nav-section">
+                    <h4>Learner</h4>
+                    <div class="nav-links">
+                        <a href="pages/courses.html" class="nav-link">Courses</a>
+                        <a href="pages/progress.html" class="nav-link">My Progress</a>
+                    </div>
+                </div>
+                <div class="nav-section">
+                    <h4>Creator</h4>
+                    <div class="nav-links">
+                        <a href="pages/creator.html" class="nav-link">Creator Dashboard</a>
+                    </div>
+                </div>
+                <div class="nav-section">
+                    <h4>Admin</h4>
+                    <div class="nav-links">
+                        <a href="pages/admin.html" class="nav-link">Admin Panel</a>
+                    </div>
+                </div>
+                <div class="nav-section">
+                    <h4>Auth</h4>
+                    <div class="nav-links">
+                        <a href="pages/login.html" class="nav-link">Login</a>
+                        <a href="pages/register.html" class="nav-link">Register</a>
+                    </div>
+                </div>
+            </div>
+            <div class="nav-toggle" id="nav-toggle">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Home Page -->
+        <section class="page active">
+            <div class="hero">
+                <div class="hero-content">
+                    <h1 class="hero-title">
+                        <span class="animated-text">Learn</span>
+                        <span class="animated-text">Build</span>
+                        <span class="animated-text">Grow</span>
+                    </h1>
+                    <p class="hero-subtitle">Master new skills with our interactive micro-courses</p>
+                    <div class="hero-buttons">
+                        <a href="pages/courses.html" class="btn btn-primary">
+                            <i class="fas fa-play"></i>
+                            Start Learning
+                        </a>
+                        <a href="pages/creator.html" class="btn btn-secondary">
+                            <i class="fas fa-plus"></i>
+                            Create Course
+                        </a>
+                        <a href="#about" class="btn btn-outline">
+                            <i class="fas fa-info-circle"></i>
+                            Learn More
+                        </a>
+                    </div>
+                </div>
+                <div class="hero-visual">
+                    <div class="floating-card">
+                        <i class="fas fa-book"></i>
+                        <span>Interactive Learning</span>
+                    </div>
+                    <div class="floating-card">
+                        <i class="fas fa-certificate"></i>
+                        <span>Get Certified</span>
+                    </div>
+                    <div class="floating-card">
+                        <i class="fas fa-users"></i>
+                        <span>Join Community</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features & About Page -->
+        <section class="page" id="about">
+            <div class="about-container">
+                <!-- What We Provide Section -->
+                <div class="section-header">
+                    <h2>What We Provide</h2>
+                    <p>Comprehensive learning solutions for modern education</p>
+                </div>
+
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-graduation-cap"></i>
+                        </div>
+                        <h3>Interactive Courses</h3>
+                        <p>Engaging micro-courses designed for effective learning with hands-on projects and real-world applications.</p>
+                    </div>
+
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <h3>Progress Tracking</h3>
+                        <p>Monitor your learning journey with detailed analytics and personalized progress reports.</p>
+                    </div>
+
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-certificate"></i>
+                        </div>
+                        <h3>Certifications</h3>
+                        <p>Earn industry-recognized certificates upon completion of courses and skill assessments.</p>
+                    </div>
+
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <h3>Community Learning</h3>
+                        <p>Connect with fellow learners, share knowledge, and collaborate on projects.</p>
+                    </div>
+
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-mobile-alt"></i>
+                        </div>
+                        <h3>Mobile Learning</h3>
+                        <p>Access your courses anywhere, anytime with our responsive mobile platform.</p>
+                    </div>
+
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-headset"></i>
+                        </div>
+                        <h3>24/7 Support</h3>
+                        <p>Get help whenever you need it with our dedicated support team and community forums.</p>
+                    </div>
+                </div>
+
+                <!-- How to Use Section -->
+                <div class="how-to-use">
+                    <div class="section-header">
+                        <h2>How to Use MicroCourses</h2>
+                        <p>Get started in just a few simple steps</p>
+                    </div>
+
+                    <div class="steps-container">
+                        <div class="step-item">
+                            <div class="step-number">1</div>
+                            <div class="step-content">
+                                <h3>Sign Up</h3>
+                                <p>Create your free account and choose your learning path</p>
+                            </div>
+                        </div>
+
+                        <div class="step-item">
+                            <div class="step-number">2</div>
+                            <div class="step-content">
+                                <h3>Browse Courses</h3>
+                                <p>Explore our curated collection of micro-courses across various topics</p>
+                            </div>
+                        </div>
+
+                        <div class="step-item">
+                            <div class="step-number">3</div>
+                            <div class="step-content">
+                                <h3>Start Learning</h3>
+                                <p>Enroll in courses and begin your interactive learning journey</p>
+                            </div>
+                        </div>
+
+                        <div class="step-item">
+                            <div class="step-number">4</div>
+                            <div class="step-content">
+                                <h3>Track Progress</h3>
+                                <p>Monitor your achievements and unlock new learning opportunities</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Top Students Section -->
+                <div class="top-students">
+                    <div class="section-header">
+                        <h2>Our Top Achievers</h2>
+                        <p>Meet the students who have excelled in their learning journey</p>
+                    </div>
+
+                    <div class="students-grid">
+                        <div class="student-card">
+                            <div class="student-avatar">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <div class="student-info">
+                                <h4>Sarah Johnson</h4>
+                                <p class="student-role">Full Stack Developer</p>
+                                <div class="student-achievements">
+                                    <span class="achievement">15 Courses</span>
+                                    <span class="achievement">5 Certificates</span>
+                                </div>
+                                <div class="student-rating">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="student-card">
+                            <div class="student-avatar">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <div class="student-info">
+                                <h4>Michael Chen</h4>
+                                <p class="student-role">Data Scientist</p>
+                                <div class="student-achievements">
+                                    <span class="achievement">12 Courses</span>
+                                    <span class="achievement">4 Certificates</span>
+                                </div>
+                                <div class="student-rating">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="student-card">
+                            <div class="student-avatar">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <div class="student-info">
+                                <h4>Emily Rodriguez</h4>
+                                <p class="student-role">UI/UX Designer</p>
+                                <div class="student-achievements">
+                                    <span class="achievement">18 Courses</span>
+                                    <span class="achievement">6 Certificates</span>
+                                </div>
+                                <div class="student-rating">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="student-card">
+                            <div class="student-avatar">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <div class="student-info">
+                                <h4>David Kim</h4>
+                                <p class="student-role">DevOps Engineer</p>
+                                <div class="student-achievements">
+                                    <span class="achievement">10 Courses</span>
+                                    <span class="achievement">3 Certificates</span>
+                                </div>
+                                <div class="student-rating">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Reviews Section -->
+                <div class="reviews-section">
+                    <div class="section-header">
+                        <h2>What Our Students Say</h2>
+                        <p>Real feedback from our learning community</p>
+                    </div>
+
+                    <div class="reviews-grid">
+                        <div class="review-card">
+                            <div class="review-content">
+                                <div class="review-stars">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                </div>
+                                <p>"MicroCourses transformed my career! The interactive learning approach made complex topics easy to understand."</p>
+                            </div>
+                            <div class="review-author">
+                                <div class="author-avatar">
+                                    <i class="fas fa-user"></i>
+                                </div>
+                                <div class="author-info">
+                                    <h5>Alex Thompson</h5>
+                                    <span>Software Engineer</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="review-card">
+                            <div class="review-content">
+                                <div class="review-stars">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                </div>
+                                <p>"The progress tracking feature helped me stay motivated. I could see my improvement in real-time!"</p>
+                            </div>
+                            <div class="review-author">
+                                <div class="author-avatar">
+                                    <i class="fas fa-user"></i>
+                                </div>
+                                <div class="author-info">
+                                    <h5>Maria Garcia</h5>
+                                    <span>Data Analyst</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="review-card">
+                            <div class="review-content">
+                                <div class="review-stars">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                </div>
+                                <p>"The community aspect is amazing. I've made connections that helped me land my dream job!"</p>
+                            </div>
+                            <div class="review-author">
+                                <div class="author-avatar">
+                                    <i class="fas fa-user"></i>
+                                </div>
+                                <div class="author-info">
+                                    <h5>James Wilson</h5>
+                                    <span>Product Manager</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer Section -->
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <div class="footer-logo">
+                        <i class="fas fa-graduation-cap"></i>
+                        <span>MicroCourses</span>
+                    </div>
+                    <p>Empowering learners worldwide with interactive micro-courses and cutting-edge educational technology.</p>
+                    <div class="social-links">
+                        <a href="#" class="social-link">
+                            <i class="fab fa-facebook"></i>
+                        </a>
+                        <a href="#" class="social-link">
+                            <i class="fab fa-twitter"></i>
+                        </a>
+                        <a href="#" class="social-link">
+                            <i class="fab fa-linkedin"></i>
+                        </a>
+                        <a href="#" class="social-link">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        <a href="#" class="social-link">
+                            <i class="fab fa-youtube"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="footer-section">
+                    <h4>Quick Links</h4>
+                    <ul class="footer-links">
+                        <li><a href="#home">Home</a></li>
+                        <li><a href="pages/courses.html">Courses</a></li>
+                        <li><a href="pages/progress.html">My Progress</a></li>
+                        <li><a href="pages/creator.html">Create Course</a></li>
+                        <li><a href="pages/admin.html">Admin Panel</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-section">
+                    <h4>Learning</h4>
+                    <ul class="footer-links">
+                        <li><a href="#">JavaScript</a></li>
+                        <li><a href="#">Python</a></li>
+                        <li><a href="#">React</a></li>
+                        <li><a href="#">Node.js</a></li>
+                        <li><a href="#">Data Science</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-section">
+                    <h4>Support</h4>
+                    <ul class="footer-links">
+                        <li><a href="#">Help Center</a></li>
+                        <li><a href="#">Contact Us</a></li>
+                        <li><a href="#">Privacy Policy</a></li>
+                        <li><a href="#">Terms of Service</a></li>
+                        <li><a href="#">FAQ</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-section">
+                    <h4>Newsletter</h4>
+                    <p>Stay updated with our latest courses and learning tips.</p>
+                    <div class="newsletter-form">
+                        <input type="email" placeholder="Enter your email" class="newsletter-input">
+                        <button class="newsletter-btn">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <div class="footer-bottom-content">
+                    <p>&copy; 2024 MicroCourses. All rights reserved.</p>
+                    <div class="footer-bottom-links">
+                        <a href="#">Privacy</a>
+                        <a href="#">Terms</a>
+                        <a href="#">Cookies</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    
+    <!-- Success Modal -->
+    <div id="successModal" class="modal">
+        <div class="modal-content success-modal">
+            <div class="success-icon">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <h3 id="success-title">Success!</h3>
+            <p id="success-message">Operation completed successfully.</p>
+            <button class="btn btn-primary" onclick="closeModal('successModal')">Continue</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

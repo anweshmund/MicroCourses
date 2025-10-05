@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - MicroCourses</title>
+    <link rel="stylesheet" href="../style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .student-welcome {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 16px;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+        
+        .student-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+        
+        .student-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+        
+        .action-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        
+        .action-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-heavy);
+        }
+        
+        .action-icon {
+            font-size: 3rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-graduation-cap"></i>
+                <span>MicroCourses</span>
+            </div>
+            <div class="nav-menu" id="nav-menu">
+                <div class="nav-section">
+                    <h4>Learner</h4>
+                    <div class="nav-links">
+                        <a href="courses.html" class="nav-link">Courses</a>
+                        <a href="progress.html" class="nav-link">My Progress</a>
+                    </div>
+                </div>
+                <div class="nav-section">
+                    <h4>Creator</h4>
+                    <div class="nav-links">
+                        <a href="creator.html" class="nav-link">Creator Dashboard</a>
+                    </div>
+                </div>
+                <div class="nav-section">
+                    <h4>Admin</h4>
+                    <div class="nav-links">
+                        <a href="admin.html" class="nav-link">Admin Panel</a>
+                    </div>
+                </div>
+                <div class="nav-section">
+                    <h4>Auth</h4>
+                    <div class="nav-links">
+                        <a href="login.html" class="nav-link login-btn">Login</a>
+                        <a href="register.html" class="nav-link login-btn">Register</a>
+                        <div class="user-info" style="display: none;">
+                            <span class="user-name"></span>
+                            <span class="user-role"></span>
+                        </div>
+                        <button class="nav-link logout-btn" onclick="handleLogout()" style="display: none; background: #dc2626; color: white; border: none; padding: 0.75rem 1rem; border-radius: 8px; font-weight: 600; align-items: center; gap: 0.5rem; margin: 0.25rem 0;">
+                            <i class="fas fa-sign-out-alt"></i>
+                            Logout
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="nav-toggle" id="nav-toggle">
+            <span class="bar"></span>
+            <span class="bar"></span>
+            <span class="bar"></span>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="page">
+            <div class="page-header">
+                <h1>Student Dashboard</h1>
+                <p>Welcome to your learning journey</p>
+            </div>
+
+            <!-- Student Welcome Section -->
+            <div class="student-welcome">
+                <h2><i class="fas fa-graduation-cap"></i> Welcome, Student!</h2>
+                <p>Explore courses, track your progress, and create amazing content</p>
+            </div>
+
+            <!-- Student Stats -->
+            <div class="student-stats">
+                <div class="stat-card">
+                    <div class="stat-number" id="enrolled-courses">0</div>
+                    <h3>Enrolled Courses</h3>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="completed-lessons">0</div>
+                    <h3>Completed Lessons</h3>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="certificates">0</div>
+                    <h3>Certificates</h3>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="study-hours">0</div>
+                    <h3>Study Hours</h3>
+                </div>
+            </div>
+
+            <!-- Student Actions -->
+            <div class="student-actions">
+                <div class="action-card" onclick="navigateTo('courses.html')">
+                    <div class="action-icon">
+                        <i class="fas fa-book"></i>
+                    </div>
+                    <h3>Browse Courses</h3>
+                    <p>Discover new courses and expand your knowledge</p>
+                </div>
+                
+                <div class="action-card" onclick="navigateTo('progress.html')">
+                    <div class="action-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h3>Track Progress</h3>
+                    <p>Monitor your learning journey and achievements</p>
+                </div>
+                
+                <div class="action-card" onclick="navigateTo('creator.html')">
+                    <div class="action-icon">
+                        <i class="fas fa-plus-circle"></i>
+                    </div>
+                    <h3>Create Content</h3>
+                    <p>Share your knowledge by creating courses</p>
+                </div>
+                
+                <div class="action-card" onclick="showProfile()">
+                    <div class="action-icon">
+                        <i class="fas fa-user-circle"></i>
+                    </div>
+                    <h3>My Profile</h3>
+                    <p>Manage your account settings and preferences</p>
+                </div>
+            </div>
+
+            <!-- Quick Access -->
+            <div class="card">
+                <h3>Quick Access</h3>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap; margin: 20px 0;">
+                    <button class="btn btn-primary" onclick="navigateTo('courses.html')">
+                        <i class="fas fa-book"></i> Browse Courses
+                    </button>
+                    <button class="btn btn-secondary" onclick="navigateTo('progress.html')">
+                        <i class="fas fa-chart-line"></i> View Progress
+                    </button>
+                    <button class="btn btn-outline" onclick="navigateTo('creator.html')">
+                        <i class="fas fa-plus"></i> Create Course
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="../script.js"></script>
+    <script>
+        function showProfile() {
+            alert('Profile feature coming soon!');
+        }
+
+        function loadStudentData() {
+            // Load student-specific data
+            const userData = JSON.parse(localStorage.getItem('microcourses_user') || '{}');
+            if (userData.currentUser) {
+                // Update stats with dummy data for now
+                document.getElementById('enrolled-courses').textContent = '5';
+                document.getElementById('completed-lessons').textContent = '23';
+                document.getElementById('certificates').textContent = '2';
+                document.getElementById('study-hours').textContent = '47';
+            }
+        }
+
+        // Auto-login as student if not logged in
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(() => {
+                const userData = JSON.parse(localStorage.getItem('microcourses_user') || '{}');
+                if (!userData.isLoggedIn || !userData.currentUser) {
+                    console.log('Auto-logging in as student...');
+                    AppState.isLoggedIn = true;
+                    AppState.currentUser = {
+                        name: 'Student User',
+                        email: 'student@example.com',
+                        role: 'student'
+                    };
+                    saveUserData();
+                    updateLoginStatus();
+                }
+                loadStudentData();
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

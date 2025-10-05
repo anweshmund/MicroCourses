@@ -38,8 +38,16 @@
                 <div class="nav-section">
                     <h4>Auth</h4>
                     <div class="nav-links">
-                        <a href="login.html" class="nav-link">Login</a>
-                        <a href="register.html" class="nav-link">Register</a>
+                        <a href="login-real.html" class="nav-link login-btn">Login</a>
+                        <a href="register-real.html" class="nav-link login-btn">Register</a>
+                        <div class="user-info" style="display: none;">
+                            <span class="user-name"></span>
+                            <span class="user-role"></span>
+                        </div>
+                        <button class="nav-link logout-btn" onclick="handleLogout()" style="display: none; background: #dc2626; color: white; border: none; padding: 0.75rem 1rem; border-radius: 8px; font-weight: 600; align-items: center; gap: 0.5rem; margin: 0.25rem 0;">
+                            <i class="fas fa-sign-out-alt"></i>
+                            Logout
+                        </button>
                     </div>
                 </div>
             </div>
@@ -56,11 +64,59 @@
         <!-- Admin Panel -->
         <section class="page active">
             <div class="page-header">
-                <h2>Admin Panel</h2>
-                <p>Review and manage courses</p>
+                <h2>Admin Dashboard</h2>
+                <p>Manage courses, review submissions, and oversee the platform</p>
+                <div class="admin-welcome">
+                    <span id="admin-name">Welcome, Admin!</span>
+                </div>
             </div>
             <div class="admin-container">
-                <div class="admin-table">
+                <!-- Course Upload Section -->
+                <div class="admin-section">
+                    <h3>Upload New Course</h3>
+                    <form class="course-upload-form" id="course-upload-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="course-title">Course Title</label>
+                                <input type="text" id="course-title" name="title" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="course-instructor">Instructor</label>
+                                <input type="text" id="course-instructor" name="instructor" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="course-duration">Duration (hours)</label>
+                                <input type="number" id="course-duration" name="duration" min="1" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="course-level">Level</label>
+                                <select id="course-level" name="level" required>
+                                    <option value="">Select Level</option>
+                                    <option value="Beginner">Beginner</option>
+                                    <option value="Intermediate">Intermediate</option>
+                                    <option value="Advanced">Advanced</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="course-description">Description</label>
+                            <textarea id="course-description" name="description" rows="4" required></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="course-image">Course Image URL</label>
+                            <input type="url" id="course-image" name="image" placeholder="https://example.com/image.jpg">
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-upload"></i>
+                            Upload Course
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Pending Reviews Section -->
+                <div class="admin-section">
                     <h3>Pending Course Reviews</h3>
                     <div class="table-container">
                         <table id="admin-table">

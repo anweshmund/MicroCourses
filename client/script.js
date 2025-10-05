@@ -8,6 +8,7 @@ const AppState = {
     userProgress: {},
     enrolledCourses: new Set(),
     isLoggedIn: false,
+    authToken: null,
     navigationHistory: [],
     isLoading: false
 };
@@ -166,8 +167,21 @@ const PENDING_COURSES = [
 document.addEventListener('DOMContentLoaded', function() {
     initializeApp();
     setupEventListeners();
-    loadUserData();
+    
+    // Load user data from real auth system
+    loadUserDataFromAuth();
+    
     setupAboutPageAnimations();
+    
+    // Update login status on all pages with a small delay to ensure DOM is ready
+    setTimeout(() => {
+        updateLoginStatus();
+        // Force show logout if user is logged in
+        if (AppState.isLoggedIn && AppState.currentUser) {
+            forceShowLogoutForStudent();
+        }
+    }, 100);
+    
     // Only render current page if not on home page
     if (!window.location.pathname.includes('index.html') && window.location.pathname !== '/') {
         renderCurrentPage();
@@ -571,62 +585,242 @@ function calculateCourseProgress(courseId) {
     return Math.round((completedLessons / course.lessons.length) * 100);
 }
 
-// Enhanced Authentication
-function handleLogin(event) {
+// API Configuration
+const API_BASE_URL = 'http://localhost:5000/api';
+
+// Enhanced Authentication with Real Database
+async function authenticateUser(email, password, role) {
+    try {
+        const response = await fetch(`${API_BASE_URL}/auth/login`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                email,
+                password,
+                role
+            })
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+            return {
+                success: true,
+                user: data.user,
+                token: data.token
+            };
+        } else {
+            return {
+                success: false,
+                error: data.message || 'Login failed'
+            };
+        }
+    } catch (error) {
+        console.error('Authentication error:', error);
+        return {
+            success: false,
+            error: 'Network error. Please check if the server is running.'
+        };
+    }
+}
+
+// Enhanced Login Function with Real Database
+async function handleLogin(event) {
     event.preventDefault();
     const formData = new FormData(event.target);
     const email = formData.get('email');
     const password = formData.get('password');
+    const role = formData.get('role');
+    
+    if (!role) {
+        showNotification('Please select a role', 'error');
+        return;
+    }
     
     const submitButton = event.target.querySelector('button[type="submit"]');
     const removeLoading = addLoadingState(submitButton, 'Signing in...');
     
-    simulateAPICall(() => {
-        AppState.isLoggedIn = true;
-        AppState.currentUser = { email, name: email.split('@')[0] };
-        saveUserData();
+    try {
+        // Authenticate with real database
+        const authResult = await authenticateUser(email, password, role);
+        
+        if (authResult.success) {
+            // Store user data and token
+            AppState.isLoggedIn = true;
+            AppState.currentUser = authResult.user;
+            AppState.authToken = authResult.token;
+            
+            // Save to localStorage
+            saveUserData();
+            
+            // Update UI immediately
+            updateLoginStatus();
+            
+            removeLoading();
+            
+            // Redirect based on role
+            if (role === 'admin') {
+                showSuccessModal('Admin Login Successful!', 'Welcome to Admin Dashboard!');
+                setTimeout(() => {
+                    if (window.location.pathname.includes('/pages/')) {
+                        window.location.href = 'admin.html';
+                    } else {
+                        window.location.href = 'pages/admin.html';
+                    }
+                }, 2000);
+            } else {
+                showSuccessModal('Student Login Successful!', 'Welcome to MicroCourses!');
+                setTimeout(() => {
+                    if (window.location.pathname.includes('/pages/')) {
+                        window.location.href = 'courses.html';
+                    } else {
+                        window.location.href = 'pages/courses.html';
+                    }
+                }, 2000);
+            }
+        } else {
+            removeLoading();
+            showNotification(authResult.error, 'error');
+        }
+    } catch (error) {
         removeLoading();
-        closeModal('loginModal');
-        showSuccessModal('Login Successful!', 'Welcome back to MicroCourses!');
-    }, 1200, 'Authenticating your credentials...');
+        showNotification('Login failed. Please try again.', 'error');
+        console.error('Login error:', error);
+    }
 }
 
-function handleRegister(event) {
+// Enhanced Registration with Real Database
+async function handleRegister(event) {
     event.preventDefault();
     const formData = new FormData(event.target);
     const name = formData.get('name');
     const email = formData.get('email');
     const password = formData.get('password');
+    const role = formData.get('role');
+    
+    if (!role) {
+        showNotification('Please select an account type', 'error');
+        return;
+    }
     
     const submitButton = event.target.querySelector('button[type="submit"]');
     const removeLoading = addLoadingState(submitButton, 'Creating account...');
     
-    simulateAPICall(() => {
-        AppState.isLoggedIn = true;
-        AppState.currentUser = { email, name };
-        saveUserData();
+    try {
+        const response = await fetch(`${API_BASE_URL}/auth/register`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                name,
+                email,
+                password,
+                role
+            })
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+            // Store user data and token
+            AppState.isLoggedIn = true;
+            AppState.currentUser = data.user;
+            AppState.authToken = data.token;
+            
+            // Save to localStorage
+            saveUserData();
+            
+            // Update UI immediately
+            updateLoginStatus();
+            
+            removeLoading();
+            
+            // Redirect based on role
+            if (role === 'admin') {
+                showSuccessModal('Admin Account Created!', 'Welcome to Admin Dashboard!');
+                setTimeout(() => {
+                    if (window.location.pathname.includes('/pages/')) {
+                        window.location.href = 'admin.html';
+                    } else {
+                        window.location.href = 'pages/admin.html';
+                    }
+                }, 2000);
+            } else {
+                showSuccessModal('Student Account Created!', 'Welcome to MicroCourses!');
+                setTimeout(() => {
+                    if (window.location.pathname.includes('/pages/')) {
+                        window.location.href = 'courses.html';
+                    } else {
+                        window.location.href = 'pages/courses.html';
+                    }
+                }, 2000);
+            }
+        } else {
+            removeLoading();
+            showNotification(data.message || 'Registration failed', 'error');
+        }
+    } catch (error) {
         removeLoading();
-        closeModal('registerModal');
-        showSuccessModal('Registration Successful!', 'Welcome to MicroCourses!');
-    }, 1500, 'Creating your account...');
+        showNotification('Registration failed. Please try again.', 'error');
+        console.error('Registration error:', error);
+    }
 }
 
 // Course Upload
 function handleCourseUpload(event) {
     event.preventDefault();
     const formData = new FormData(event.target);
-    const courseData = {
-        title: formData.get('title'),
-        description: formData.get('description'),
-        duration: parseInt(formData.get('duration')),
-        difficulty: formData.get('difficulty')
-    };
+    const title = formData.get('title');
+    const instructor = formData.get('instructor');
+    const duration = formData.get('duration');
+    const level = formData.get('level');
+    const description = formData.get('description');
+    const image = formData.get('image') || 'https://via.placeholder.com/300x200';
     
-    // Simulate API call
-    setTimeout(() => {
-        showSuccessModal('Course Submitted!', 'Your course has been submitted for review.');
+    const submitButton = event.target.querySelector('button[type="submit"]');
+    const removeLoading = addLoadingState(submitButton, 'Uploading course...');
+    
+    simulateAPICall(() => {
+        const newCourse = {
+            id: Date.now(),
+            title,
+            instructor,
+            duration: parseInt(duration),
+            level,
+            description,
+            image: image,
+            lessons: [
+                {
+                    id: 1,
+                    title: "Introduction",
+                    duration: "5 min",
+                    completed: false
+                },
+                {
+                    id: 2,
+                    title: "Getting Started",
+                    duration: "10 min",
+                    completed: false
+                }
+            ],
+            status: AppState.currentUser && AppState.currentUser.role === 'admin' ? 'active' : 'pending'
+        };
+        
+        AppState.courses.push(newCourse);
+        saveUserData();
+        removeLoading();
         event.target.reset();
-    }, 1000);
+        
+        // Show different messages based on user role
+        if (AppState.currentUser && AppState.currentUser.role === 'admin') {
+            showSuccessModal('Course Added!', 'Your course has been successfully added to the platform.');
+        } else {
+            showSuccessModal('Course Uploaded!', 'Your course has been successfully uploaded and is pending review.');
+        }
+    }, 2000, 'Uploading your course...');
 }
 
 // Admin Functions
@@ -686,6 +880,7 @@ function saveUserData() {
     const userData = {
         isLoggedIn: AppState.isLoggedIn,
         currentUser: AppState.currentUser,
+        authToken: AppState.authToken,
         enrolledCourses: Array.from(AppState.enrolledCourses),
         userProgress: AppState.userProgress
     };
@@ -698,9 +893,143 @@ function loadUserData() {
         const data = JSON.parse(userData);
         AppState.isLoggedIn = data.isLoggedIn || false;
         AppState.currentUser = data.currentUser || null;
+        AppState.authToken = data.authToken || null;
         AppState.enrolledCourses = new Set(data.enrolledCourses || []);
         AppState.userProgress = data.userProgress || {};
+        
+        console.log('Loaded user data:', { isLoggedIn: AppState.isLoggedIn, currentUser: AppState.currentUser });
+        
+        // Apply role-based styling
+        if (data.currentUser && data.currentUser.role) {
+            applyRoleBasedAccess(data.currentUser.role);
+            
+            // Update admin name if on admin page
+            if (data.currentUser.role === 'admin' && document.getElementById('admin-name')) {
+                document.getElementById('admin-name').textContent = `Welcome, ${data.currentUser.name}!`;
+            }
+            
+            // Update student welcome if on courses page
+            if (data.currentUser.role === 'student' && document.getElementById('student-welcome')) {
+                const studentWelcome = document.getElementById('student-welcome');
+                studentWelcome.style.display = 'block';
+                studentWelcome.querySelector('span').textContent = `Welcome, ${data.currentUser.name}!`;
+            }
+        }
+    } else {
+        console.log('No user data found in localStorage');
     }
+    
+    // Update login status UI with a small delay to ensure DOM is ready
+    setTimeout(() => {
+    updateLoginStatus();
+    }, 50);
+}
+
+// Load user data from real auth system
+async function loadUserDataFromAuth() {
+    try {
+        // Check if auth system is available
+        if (window.authState) {
+            if (authState.isLoggedInUser()) {
+                const user = authState.getCurrentUser();
+                AppState.isLoggedIn = true;
+                AppState.currentUser = user;
+                AppState.authToken = authState.token;
+                
+                console.log('Loaded user data from auth system:', user);
+                
+                // Verify token with server
+                const result = await authAPI.getCurrentUser();
+                if (!result.success) {
+                    console.log('Token invalid, logging out');
+                    await authState.logout();
+                    AppState.isLoggedIn = false;
+                    AppState.currentUser = null;
+                    AppState.authToken = null;
+                }
+            } else {
+                AppState.isLoggedIn = false;
+                AppState.currentUser = null;
+                AppState.authToken = null;
+            }
+        } else {
+            // Fallback to old system
+            loadUserData();
+        }
+    } catch (error) {
+        console.error('Error loading user data from auth:', error);
+        AppState.isLoggedIn = false;
+        AppState.currentUser = null;
+        AppState.authToken = null;
+    }
+}
+
+// Apply role-based access control
+function applyRoleBasedAccess(role) {
+    console.log('Applying role-based access for role:', role);
+    const body = document.body;
+    
+    // Remove existing role classes
+    body.classList.remove('role-student', 'role-admin', 'role-creator');
+    
+    // Add role-specific class
+    if (role) {
+        body.classList.add(`role-${role}`);
+    }
+    
+    // Hide/show navigation sections based on role
+    const navSections = document.querySelectorAll('.nav-section');
+    navSections.forEach((section, index) => {
+        const sectionTitle = section.querySelector('h4');
+        if (sectionTitle) {
+            const sectionName = sectionTitle.textContent.toLowerCase().trim();
+            console.log(`Processing section: ${sectionName} for role: ${role}`);
+            
+            if (role === 'student') {
+                // Students can see: Learner, Creator, Auth (same as register page)
+                // Hide: Admin only
+                if (sectionName.includes('admin')) {
+                    section.style.display = 'none';
+                    console.log(`Hiding ${sectionName} for student`);
+                } else {
+                    section.style.display = 'block';
+                    console.log(`Showing ${sectionName} for student`);
+                }
+            } else if (role === 'admin') {
+                // Admins can see: Creator, Admin, Auth
+                // Hide: Learner (same as register page)
+                if (sectionName.includes('learner')) {
+                    section.style.display = 'none !important';
+                    section.style.visibility = 'hidden !important';
+                    section.style.opacity = '0 !important';
+                    section.style.height = '0 !important';
+                    section.style.overflow = 'hidden !important';
+                    console.log(`FORCE HIDING ${sectionName} for admin`);
+                } else {
+                    section.style.display = 'block';
+                    section.style.visibility = 'visible';
+                    section.style.opacity = '1';
+                    section.style.height = 'auto';
+                    section.style.overflow = 'visible';
+                    console.log(`Showing ${sectionName} for admin`);
+                }
+            } else if (role === 'creator') {
+                // Creators can see: Creator, Auth
+                // Hide: Learner, Admin
+                if (sectionName.includes('learner') || sectionName.includes('admin')) {
+                    section.style.display = 'none';
+                    console.log(`Hiding ${sectionName} for creator`);
+                } else {
+                    section.style.display = 'block';
+                    console.log(`Showing ${sectionName} for creator`);
+                }
+            } else {
+                // Non-logged in users see all sections
+                section.style.display = 'block';
+                console.log(`Showing ${sectionName} for non-logged user`);
+            }
+        }
+    });
 }
 
 // Utility Functions
@@ -1114,6 +1443,533 @@ document.addEventListener('DOMContentLoaded', function() {
     setupSmoothScrolling();
 });
 
+// Logout functionality
+async function handleLogout() {
+    console.log('handleLogout called');
+    
+    // Show confirmation modal
+    const confirmLogout = confirm('Are you sure you want to logout?');
+    
+    if (confirmLogout) {
+        console.log('User confirmed logout');
+        
+        try {
+            // Use real auth system if available
+            if (window.authState) {
+                await authState.logout();
+                console.log('Logged out via auth system');
+            } else {
+                // Fallback to old system
+                AppState.isLoggedIn = false;
+                AppState.currentUser = null;
+                AppState.authToken = null;
+                AppState.enrolledCourses.clear();
+                AppState.userProgress = {};
+                
+                // Clear localStorage
+                localStorage.removeItem('microcourses_user');
+                console.log('User data cleared');
+            }
+            
+            // Remove role-based styling
+            document.body.classList.remove('role-student', 'role-admin', 'logged-in');
+            
+            // Reset navigation visibility
+            const navSections = document.querySelectorAll('.nav-section');
+            navSections.forEach(section => {
+                section.style.display = 'block';
+            });
+            
+            // Update UI immediately
+            updateLoginStatus();
+            
+            // Show success message
+            showNotification('Logged out successfully!', 'success');
+            
+            // Redirect to home page after a short delay
+            setTimeout(() => {
+                console.log('Redirecting to home page');
+                // Check if we're in pages folder and adjust path accordingly
+                if (window.location.pathname.includes('/pages/')) {
+                    window.location.href = '../index.html';
+                } else {
+                    window.location.href = 'index.html';
+                }
+            }, 1500);
+        } catch (error) {
+            console.error('Logout error:', error);
+            showNotification('Error during logout. Please try again.', 'error');
+        }
+    } else {
+        console.log('User cancelled logout');
+    }
+}
+
+// Check login status and show/hide logout button
+function updateLoginStatus() {
+    console.log('=== updateLoginStatus called ===');
+    console.log('isLoggedIn:', AppState.isLoggedIn);
+    console.log('currentUser:', AppState.currentUser);
+    
+    const logoutButtons = document.querySelectorAll('.logout-btn');
+    const loginButtons = document.querySelectorAll('.login-btn');
+    const userInfoElements = document.querySelectorAll('.user-info');
+    
+    console.log('Found logout buttons:', logoutButtons.length);
+    console.log('Found login buttons:', loginButtons.length);
+    console.log('Found user info elements:', userInfoElements.length);
+    
+    if (AppState.isLoggedIn && AppState.currentUser) {
+        console.log('✅ User is logged in, showing logout buttons');
+        
+        // Add logged-in class to body
+        document.body.classList.add('logged-in');
+        
+        // Apply role-based access control
+        applyRoleBasedAccess(AppState.currentUser.role);
+        
+        // Force hide learner section for admin
+        if (AppState.currentUser.role === 'admin') {
+            forceHideLearnerForAdmin();
+        }
+        
+        // Show logout buttons and hide login buttons
+        logoutButtons.forEach((btn, index) => {
+            if (btn) {
+                btn.style.display = 'inline-flex';
+                btn.style.visibility = 'visible';
+                btn.style.opacity = '1';
+                btn.style.background = '#dc2626';
+                btn.style.color = 'white';
+                btn.style.border = 'none';
+                btn.style.padding = '0.75rem 1rem';
+                btn.style.borderRadius = '8px';
+                btn.style.fontWeight = '600';
+                btn.style.cursor = 'pointer';
+                btn.style.margin = '0.25rem 0';
+                console.log(`✅ Showing logout button ${index}`, btn);
+            }
+        });
+        
+        loginButtons.forEach((btn, index) => {
+            if (btn) {
+                btn.style.display = 'none';
+                btn.style.visibility = 'hidden';
+                btn.style.opacity = '0';
+                console.log(`❌ Hiding login button ${index}`);
+            }
+        });
+        
+        // Update user info in navigation
+        userInfoElements.forEach((element, index) => {
+            if (element) {
+                element.innerHTML = `
+                    <span class="user-name">${AppState.currentUser.name}</span>
+                    <span class="user-role">${AppState.currentUser.role}</span>
+                `;
+                element.style.display = 'block';
+                element.style.visibility = 'visible';
+                element.style.opacity = '1';
+                console.log(`✅ Showing user info ${index}`);
+            }
+        });
+    } else {
+        console.log('❌ User is not logged in, hiding logout buttons');
+        
+        // Remove logged-in class from body
+        document.body.classList.remove('logged-in');
+        
+        // Reset navigation visibility for non-logged users
+        applyRoleBasedAccess(null);
+        
+        // Hide logout buttons and show login buttons
+        logoutButtons.forEach((btn, index) => {
+            if (btn) {
+                btn.style.display = 'none';
+                btn.style.visibility = 'hidden';
+                btn.style.opacity = '0';
+                console.log(`❌ Hiding logout button ${index}`);
+            }
+        });
+        
+        loginButtons.forEach((btn, index) => {
+            if (btn) {
+                btn.style.display = 'inline-flex';
+                btn.style.visibility = 'visible';
+                btn.style.opacity = '1';
+                console.log(`✅ Showing login button ${index}`);
+            }
+        });
+        
+        // Hide user info
+        userInfoElements.forEach((element, index) => {
+            if (element) {
+                element.style.display = 'none';
+                element.style.visibility = 'hidden';
+                element.style.opacity = '0';
+                console.log(`❌ Hiding user info ${index}`);
+            }
+        });
+    }
+    
+    console.log('=== updateLoginStatus completed ===');
+}
+
+// Manual trigger for testing logout button visibility
+function testLogoutButton() {
+    console.log('Testing logout button visibility...');
+    updateLoginStatus();
+    
+    // Force show logout button for testing
+    const logoutButtons = document.querySelectorAll('.logout-btn');
+    logoutButtons.forEach(btn => {
+        if (btn) {
+            btn.style.display = 'inline-flex';
+            btn.style.backgroundColor = 'red';
+            console.log('Force showing logout button');
+        }
+    });
+}
+
+// Quick test function to show logout button immediately
+function showLogoutNow() {
+    console.log('🚀 Forcing logout button to show...');
+    
+    // Set login state
+    AppState.isLoggedIn = true;
+    AppState.currentUser = {
+        name: 'Test User',
+        email: 'test@example.com',
+        role: 'student'
+    };
+    
+    // Save to localStorage
+    saveUserData();
+    
+    // Add logged-in class to body
+    document.body.classList.add('logged-in');
+    
+    // Force show logout button with very visible styling
+    const logoutButtons = document.querySelectorAll('.logout-btn');
+    console.log('Found logout buttons:', logoutButtons.length);
+    
+    logoutButtons.forEach((btn, index) => {
+        if (btn) {
+            btn.style.display = 'inline-flex';
+            btn.style.visibility = 'visible';
+            btn.style.opacity = '1';
+            btn.style.backgroundColor = 'red';
+            btn.style.color = 'white';
+            btn.style.padding = '10px 20px';
+            btn.style.borderRadius = '5px';
+            btn.style.border = '2px solid white';
+            btn.style.fontSize = '16px';
+            btn.style.fontWeight = 'bold';
+            btn.style.zIndex = '9999';
+            btn.style.position = 'relative';
+            console.log(`✅ Logout button ${index} forced to show`, btn);
+        }
+    });
+    
+    // Hide login buttons
+    const loginButtons = document.querySelectorAll('.login-btn');
+    loginButtons.forEach((btn, index) => {
+        if (btn) {
+            btn.style.display = 'none';
+            console.log(`❌ Hiding login button ${index}`);
+        }
+    });
+    
+    // Show user info
+    const userInfoElements = document.querySelectorAll('.user-info');
+    userInfoElements.forEach((element, index) => {
+        if (element) {
+            element.innerHTML = `
+                <span class="user-name">Test User</span>
+                <span class="user-role">student</span>
+            `;
+            element.style.display = 'block';
+            element.style.visibility = 'visible';
+            element.style.opacity = '1';
+            console.log(`✅ Showing user info ${index}`);
+        }
+    });
+    
+    console.log('🎉 Logout button should now be visible! Check the navigation area.');
+}
+
+// Force refresh login status - useful for debugging
+function forceRefreshLoginStatus() {
+    console.log('Force refreshing login status...');
+    loadUserData();
+    updateLoginStatus();
+}
+
+// Test different user roles
+function testUserRole(role) {
+    console.log(`🧪 Testing user role: ${role}`);
+    
+    AppState.isLoggedIn = true;
+    AppState.currentUser = {
+        name: `Test ${role}`,
+        email: `test-${role}@example.com`,
+        role: role
+    };
+    
+    saveUserData();
+    updateLoginStatus();
+    
+    console.log(`✅ Now logged in as ${role}. Check navigation sections.`);
+}
+
+// Test admin navigation specifically
+function testAdminNavigation() {
+    console.log('👨‍💼 Testing admin navigation...');
+    
+    AppState.isLoggedIn = true;
+    AppState.currentUser = {
+        name: 'Admin User',
+        email: 'admin@example.com',
+        role: 'admin'
+    };
+    
+    saveUserData();
+    updateLoginStatus();
+    
+    // Force hide learner section for admin
+    forceHideLearnerForAdmin();
+    
+    // Check which sections are visible
+    const sections = document.querySelectorAll('.nav-section');
+    sections.forEach((section, index) => {
+        const title = section.querySelector('h4');
+        if (title) {
+            const sectionName = title.textContent.toLowerCase().trim();
+            const isVisible = section.style.display !== 'none';
+            console.log(`Section ${index}: ${sectionName} - ${isVisible ? 'VISIBLE' : 'HIDDEN'}`);
+        }
+    });
+    
+    console.log('✅ Admin navigation test completed. Should see: Creator, Admin, Auth (NO Learner)');
+}
+
+// Test student navigation specifically
+function testStudentNavigation() {
+    console.log('👨‍🎓 Testing student navigation...');
+    
+    AppState.isLoggedIn = true;
+    AppState.currentUser = {
+        name: 'Student User',
+        email: 'student@example.com',
+        role: 'student'
+    };
+    
+    saveUserData();
+    updateLoginStatus();
+    
+    // Check which sections are visible
+    const sections = document.querySelectorAll('.nav-section');
+    sections.forEach((section, index) => {
+        const title = section.querySelector('h4');
+        if (title) {
+            const sectionName = title.textContent.toLowerCase().trim();
+            const isVisible = section.style.display !== 'none';
+            console.log(`Section ${index}: ${sectionName} - ${isVisible ? 'VISIBLE' : 'HIDDEN'}`);
+        }
+    });
+    
+    console.log('✅ Student navigation test completed. Should see: Learner, Creator, Auth (NO Admin)');
+}
+
+// Force hide learner section for admin
+function forceHideLearnerForAdmin() {
+    console.log('🚫 FORCE HIDING LEARNER SECTION FOR ADMIN...');
+    
+    const sections = document.querySelectorAll('.nav-section');
+    sections.forEach((section, index) => {
+        const title = section.querySelector('h4');
+        if (title) {
+            const sectionName = title.textContent.toLowerCase().trim();
+            if (sectionName.includes('learner')) {
+                // Force hide with multiple methods
+                section.style.display = 'none !important';
+                section.style.visibility = 'hidden !important';
+                section.style.opacity = '0 !important';
+                section.style.height = '0 !important';
+                section.style.overflow = 'hidden !important';
+                section.style.position = 'absolute !important';
+                section.style.left = '-9999px !important';
+                section.style.top = '-9999px !important';
+                section.style.width = '0 !important';
+                section.style.padding = '0 !important';
+                section.style.margin = '0 !important';
+                section.style.border = 'none !important';
+                section.style.background = 'transparent !important';
+                section.style.zIndex = '-9999 !important';
+                section.setAttribute('hidden', 'true');
+                section.classList.add('hidden');
+                console.log(`✅ FORCE HIDDEN learner section ${index}`);
+            }
+        }
+    });
+    
+    console.log('🎉 LEARNER SECTION FORCE HIDDEN FOR ADMIN!');
+}
+
+// Force show logout button for any logged-in user
+function forceShowLogout() {
+    console.log('🚀 Forcing logout button to show for current user...');
+    
+    if (AppState.isLoggedIn && AppState.currentUser) {
+        const logoutButtons = document.querySelectorAll('.logout-btn');
+        console.log('Found logout buttons:', logoutButtons.length);
+        
+        logoutButtons.forEach((btn, index) => {
+            if (btn) {
+                btn.style.display = 'inline-flex';
+                btn.style.visibility = 'visible';
+                btn.style.opacity = '1';
+                btn.style.background = '#dc2626';
+                btn.style.color = 'white';
+                btn.style.border = 'none';
+                btn.style.padding = '0.75rem 1rem';
+                btn.style.borderRadius = '8px';
+                btn.style.fontWeight = '600';
+                btn.style.cursor = 'pointer';
+                btn.style.margin = '0.25rem 0';
+                btn.style.alignItems = 'center';
+                btn.style.gap = '0.5rem';
+                console.log(`✅ Logout button ${index} is now visible!`, btn);
+            }
+        });
+        
+        // Hide login buttons
+        const loginButtons = document.querySelectorAll('.login-btn');
+        loginButtons.forEach((btn, index) => {
+            if (btn) {
+                btn.style.display = 'none';
+                console.log(`❌ Hiding login button ${index}`);
+            }
+        });
+        
+        console.log('🎉 Logout button should now be visible for', AppState.currentUser.role);
+    } else {
+        console.log('❌ No user logged in. Please login first.');
+    }
+}
+
+// SPECIFIC FIX FOR STUDENT LOGOUT - Force show logout button
+function forceShowLogoutForStudent() {
+    console.log('🎓 FORCING LOGOUT BUTTON FOR STUDENT...');
+    
+    // Find all logout buttons and make them super visible
+    const logoutButtons = document.querySelectorAll('.logout-btn');
+    console.log('Found logout buttons for student:', logoutButtons.length);
+    
+    logoutButtons.forEach((btn, index) => {
+        if (btn) {
+            // Force all styles to make it visible
+            btn.style.display = 'inline-flex !important';
+            btn.style.visibility = 'visible !important';
+            btn.style.opacity = '1 !important';
+            btn.style.background = '#dc2626 !important';
+            btn.style.color = 'white !important';
+            btn.style.border = 'none !important';
+            btn.style.padding = '0.75rem 1rem !important';
+            btn.style.borderRadius = '8px !important';
+            btn.style.fontWeight = '600 !important';
+            btn.style.cursor = 'pointer !important';
+            btn.style.margin = '0.25rem 0 !important';
+            btn.style.alignItems = 'center !important';
+            btn.style.gap = '0.5rem !important';
+            btn.style.position = 'relative !important';
+            btn.style.zIndex = '9999 !important';
+            btn.style.boxShadow = '0 2px 4px rgba(0,0,0,0.3) !important';
+            console.log(`✅ Student logout button ${index} is now FORCED visible!`, btn);
+        }
+    });
+    
+    // Hide login buttons
+    const loginButtons = document.querySelectorAll('.login-btn');
+    loginButtons.forEach((btn, index) => {
+        if (btn) {
+            btn.style.display = 'none !important';
+            console.log(`❌ Hiding login button ${index} for student`);
+        }
+    });
+    
+    console.log('🎉 STUDENT LOGOUT BUTTON IS NOW VISIBLE!');
+}
+
+// IMMEDIATE FIX: Force show logout button right now
+function showLogoutButtonNow() {
+    console.log('🚀 FORCING LOGOUT BUTTON TO SHOW RIGHT NOW!');
+    
+    // Set user as logged in
+    AppState.isLoggedIn = true;
+    AppState.currentUser = {
+        name: 'Test User',
+        email: 'test@example.com',
+        role: 'student'
+    };
+    
+    // Save to localStorage
+    localStorage.setItem('microcourses_user', JSON.stringify({
+        isLoggedIn: true,
+        currentUser: AppState.currentUser,
+        authToken: null,
+        enrolledCourses: [],
+        userProgress: {}
+    }));
+    
+    // Find all logout buttons and make them visible
+    const logoutButtons = document.querySelectorAll('.logout-btn');
+    console.log('Found logout buttons:', logoutButtons.length);
+    
+    logoutButtons.forEach((btn, index) => {
+        if (btn) {
+            btn.style.display = 'inline-flex';
+            btn.style.visibility = 'visible';
+            btn.style.opacity = '1';
+            btn.style.background = '#dc2626';
+            btn.style.color = 'white';
+            btn.style.border = 'none';
+            btn.style.padding = '0.75rem 1rem';
+            btn.style.borderRadius = '8px';
+            btn.style.fontWeight = '600';
+            btn.style.cursor = 'pointer';
+            console.log(`✅ Logout button ${index} is now visible!`, btn);
+        }
+    });
+    
+    // Hide login buttons
+    const loginButtons = document.querySelectorAll('.login-btn');
+    loginButtons.forEach((btn, index) => {
+        if (btn) {
+            btn.style.display = 'none';
+            console.log(`❌ Hiding login button ${index}`);
+        }
+    });
+    
+    // Show user info
+    const userInfoElements = document.querySelectorAll('.user-info');
+    userInfoElements.forEach((element, index) => {
+        if (element) {
+            element.innerHTML = `
+                <span class="user-name">Test User</span>
+                <span class="user-role">student</span>
+            `;
+            element.style.display = 'block';
+            element.style.visibility = 'visible';
+            element.style.opacity = '1';
+            console.log(`✅ Showing user info ${index}`);
+        }
+    });
+    
+    console.log('🎉 LOGOUT BUTTON SHOULD NOW BE VISIBLE IN THE NAVIGATION!');
+    return true;
+}
+
 // Export functions for global access
 window.navigateTo = navigateTo;
 window.navigateToCourseDetail = navigateToCourseDetail;
@@ -1135,3 +1991,15 @@ window.goBack = goBack;
 window.addLoadingState = addLoadingState;
 window.simulateAPICall = simulateAPICall;
 window.setupAboutPageAnimations = setupAboutPageAnimations;
+window.handleLogout = handleLogout;
+window.updateLoginStatus = updateLoginStatus;
+window.forceRefreshLoginStatus = forceRefreshLoginStatus;
+window.testLogoutButton = testLogoutButton;
+window.showLogoutNow = showLogoutNow;
+window.showLogoutButtonNow = showLogoutButtonNow;
+window.testUserRole = testUserRole;
+window.testAdminNavigation = testAdminNavigation;
+window.testStudentNavigation = testStudentNavigation;
+window.forceHideLearnerForAdmin = forceHideLearnerForAdmin;
+window.forceShowLogout = forceShowLogout;
+window.forceShowLogoutForStudent = forceShowLogoutForStudent;
